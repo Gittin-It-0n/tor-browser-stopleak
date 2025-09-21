@@ -1,0 +1,59 @@
+/************  Tor Browser add-on hardening (keeps Tor’s fingerprinting protections)  ************/
+/* IMPORTANT:
+   - Tor Browser already ships with strong privacy defaults: FPI, RFP, PBM, proxying/DNS over Tor.
+   - Avoid prefs that change fingerprintable features (GPU/codec toggles, fonts, screen/tz hacks), or that bypass Tor’s proxy (e.g., DoH/TRR).
+   - This file only adds *safe* redundancies and disables Mozilla cloud features; it does NOT weaken Tor.
+*/
+
+/*** Keep Google SafeBrowsing off (Tor does this by default) ***/
+user_pref("browser.safebrowsing.malware.enabled", false);
+user_pref("browser.safebrowsing.phishing.enabled", false);
+user_pref("browser.safebrowsing.downloads.enabled", false);
+
+/*** Kill telemetry/experiments/pocket (redundant but explicit) ***/
+user_pref("toolkit.telemetry.enabled", false);
+user_pref("toolkit.telemetry.unified", false);
+user_pref("toolkit.telemetry.server", "data:,");           // sinkhole if something flips
+user_pref("datareporting.healthreport.uploadEnabled", false);
+user_pref("app.shield.optoutstudies.enabled", false);
+user_pref("app.normandy.enabled", false);
+user_pref("extensions.pocket.enabled", false);
+
+/*** Tor-critical: DO NOT use DNS-over-HTTPS (TRR). Force it OFF. ***/
+user_pref("network.trr.mode", 5);                           // 5 = off
+user_pref("network.trr.uri", "");
+user_pref("network.dns.skipTRR-when-parental-control-enabled", true);
+
+/*** Geolocation off (Tor geolocation is already constrained) ***/
+user_pref("geo.enabled", false);
+
+/*** ResistFingerprinting / First-Party Isolation (Tor defaults) — keep explicit ***/
+user_pref("privacy.resistFingerprinting", true);
+user_pref("privacy.firstparty.isolate", true);
+
+/*** WebRTC & other potential IP leaks — keep disabled ***/
+user_pref("media.peerconnection.enabled", false);           // kills WebRTC outright
+user_pref("media.navigator.enabled", false);
+
+/*** DRM & media fingerprinting vectors ***/
+user_pref("media.eme.enabled", false);                      // disable Widevine/DRM
+user_pref("media.gmp-widevinecdm.enabled", false);
+user_pref("media.gmp-manager.enabled", false);
+
+/*** WebGL is a strong fingerprinting surface; Tor normally disables or constrains it ***/
+user_pref("webgl.disabled", true);
+
+/*** Search suggestions & remote autocompletion ***/
+user_pref("browser.search.suggest.enabled", false);
+user_pref("browser.urlbar.suggest.searches", false);
+
+/*** UI/behavior niceties that don’t affect proxying ***/
+user_pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
+user_pref("browser.newtabpage.activity-stream.feeds.snippets", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");  // don't nag about version
+
+/* NOTE: We intentionally DO NOT:
+   - enable hardware decoding/VAAPI, change codec support (AV1/H264/etc.), or touch GPU/Compositor flags
+   - change update rules (Tor updates the whole bundle; app.update prefs can interfere)
+   - change search default engines (Tor ships onionified defaults; use the dropdown UI if desired)
+*/

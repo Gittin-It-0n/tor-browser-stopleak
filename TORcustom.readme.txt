@@ -1,0 +1,64 @@
+TORcustom — General-purpose Tor Browser hardening (Linux)
+
+WHAT
+====
+- `user.js.TORcustom`: Tor-safe hardening (no DoH, no WebRTC/DRM/WebGL, telemetry off; preserves Tor defenses).
+- `install_tor_userjs.sh`: Installer that detects common Tor profile paths or
+accepts --path.
+
+WARNING! READ FIRST!
+====================
+1.Privacy versus Safety: These settings add a little more anonyminity to Tor
+Browser by furthering distancing the underlying software from its corporate
+masters, however in doing so IT ALSO BYPASSES THEIR SERVER-SIDE SECURITY
+MEASURES - YOU WILL BE MORE LIKELY TO BE EXPOSED TO MALICIOUS WEBSITES AND
+CONTENT! USE AT YOUR OWN RISK!
+
+2. Risk Mitigation - it is highly recommended that the user install
+security-conscious extensions such as NoScript, U-Block Origin, Ghostery, et
+al to help prevent the execution of malicous code while browsing.
+
+3. Also note that Tor is NOT A VPN and your data can still easily be
+transmitted as clear text, if you plan on transmiting any sensitive information
+in the modified browser please considering using a VPN service.
+
+
+COMMON PROFILE PATHS
+====================
+1) Extracted bundle (default):
+   ~/tor-browser/Browser/TorBrowser/Data/Browser/profile.default/
+
+2) System-local install:
+   ~/.local/share/torbrowser/tbb/x86_64/tor-browser/Browser/TorBrowser/Data/Browser/profile.default/
+
+3) Flatpak:
+   ~/.var/app/org.torproject.torbrowser/data/torbrowser/Browser/TorBrowser/Data/Browser/profile.default/
+
+USAGE
+=====
+1) MANUAL INSTALLATION
+   a. Locate your profile.default directory and move the extracted
+user.js.TORcustom file into it.
+   b.Locate the existing 'user.js' file and rename it. DO NOT DELETE this file
+if you wish to perserve the original settings as a backup.
+   c. Rename the TORcustom file 'user.js' and restart tor-browser
+
+2) SCRIPTED INSTALLATION.
+   a. If nessesary extract archive. If a custom path isn't given files can
+usually be found in /tmp/Tor-browser-stopleak/
+   b. Execute shell script.
+      - Auto-detect and install: ./install_tor_userjs.sh
+      OR
+      - Specify an exact path: ./install_tor_userjs.sh --path
+"/full/path/to/profile.default"
+   c. Restart browser.
+
+3) Rollback: Rename 'user.js' to 'user.js.TORcustom' then restore the generated
+backup `user.js.BAK.TIMESTAMP` to 'user.js'
+
+VERIFY
+======
+Check for DNS leaks: https://browserleaks.com/dns
+Check for WebRTC: https://browserleaks.com/webrtc
+   - Note: Standard WebRTC outputs the public IP address of the user's
+connected for p2p services and can be checked at https://db-ip.com/ for accuracy
