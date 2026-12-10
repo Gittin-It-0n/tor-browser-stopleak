@@ -45,7 +45,7 @@ fi
 # Default source file is override.js.TORcustom in the same dir as the script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -z "${SOURCE_PREFS}" ]]; then
-    SOURCE_PREFS="$SCRIPT_DIR/override.js.TORcustom"
+    SOURCE_PREFS="$SCRIPT_DIR/override.js"
 fi
 
 if [[ ! -f "$SOURCE_PREFS" ]]; then
